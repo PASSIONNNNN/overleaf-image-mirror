@@ -1,0 +1,29 @@
+name: Mirror Overleaf CE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and push official image
+        shell: bash
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          source="docker.io/sharelatex/sharelatex:latest"
+          target="ghcr.io/${owner}/sharelatex:latest"
+          docker pull --platform linux/amd64 "$source"
+          docker tag "$source" "$target"
+          docker push "$target"
